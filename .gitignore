@@ -1,0 +1,9 @@
+node_modules/
+01_Slots/
+02_Roulette/
+03_MultiGame_Casino/
+server/data/
+dist/
+dist-gh-pages/
+.DS_Store
+Thumbs.db

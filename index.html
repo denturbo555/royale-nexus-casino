@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ROYALE NEXUS — Unified Casino Suite</title>
+    <link rel="icon" type="image/webp" href="./assets/icons/coinPurple.webp" />
+  </head>
+  <body class="bg-[#080a0f] text-slate-100 antialiased" style="background:#07090f;color:#f1f5f9;font-family:system-ui,sans-serif;">
+    <div id="root"></div>
+    <script>
+      if (window.location.protocol === 'file:') {
+        fetch('http://127.0.0.1:3000/api/wallet', { mode: 'no-cors' })
+          .then(function () {
+            window.location.replace('http://127.0.0.1:3000/')
+          })
+          .catch(function () {
+            var root = document.getElementById('root')
+            if (root) {
+              root.innerHTML =
+                '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">' +
+                '<div style="max-width:520px;background:#0e131f;border:1px solid rgba(245,196,81,0.4);border-radius:16px;padding:28px;text-align:center;">' +
+                '<h1 style="margin:0 0 10px;color:#ffe18c;font-size:22px;">ROYALE NEXUS — Unified Casino</h1>' +
+                '<p style="color:#94a3b8;font-size:14px;line-height:1.5;margin:0 0 18px;">Локальный сервер сейчас не запущен. Запустите файл <b>START_CASINO.bat</b> в папке <b>Казик</b> (или выполните <code>npm start</code>), после чего страница откроется автоматически на <b>http://127.0.0.1:3000</b>.</p>' +
+                '<button onclick="location.reload()" style="padding:10px 20px;border:none;border-radius:10px;background:#f5c451;color:#090d16;font-weight:800;cursor:pointer;">Проверить сервер снова</button>' +
+                '</div></div>'
+            }
+          })
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
