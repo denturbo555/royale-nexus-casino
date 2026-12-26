@@ -74,6 +74,8 @@ export type EngineMode = 'play' | 'attract'
  */
 export type CameraView = 'auto' | 'table' | 'wheel' | 'overhead'
 
+export type QualityPreset = 'fast' | 'balanced' | 'high'
+
 /** Screen space covered by UI, in CSS pixels, measured in from each edge of the canvas. */
 export interface ViewInsets {
   left: number
@@ -104,6 +106,8 @@ export interface EngineApi {
   setViewInsets(insets: ViewInsets): void
   /** Freezes the physics and the clocks. The scene keeps rendering. */
   setPaused(paused: boolean): void
+  /** Switches rendering quality between fast 60 FPS, balanced, and high. */
+  setQuality(preset: QualityPreset): void
   /** Re-reads the canvas size. The engine also observes its canvas, so this is rarely needed. */
   resize(): void
   dispose(): void

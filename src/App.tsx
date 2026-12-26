@@ -5,6 +5,7 @@ import {
   CircleDot,
   Coins,
   Dices,
+  Fish,
   Flame,
   Gem,
   Home,
@@ -24,6 +25,7 @@ import { CrashGame } from './games/arcade/CrashGame.tsx'
 import { MinesGame } from './games/arcade/MinesGame.tsx'
 import { PlinkoGame } from './games/arcade/PlinkoGame.tsx'
 import { CoinDiceGame } from './games/arcade/CoinDiceGame.tsx'
+import { FishingGame } from './games/arcade/FishingGame.tsx'
 import { pubUrl } from './lib/assets.ts'
 import { soundFx } from './lib/audio.ts'
 import { fetchWallet, formatCredits, getVipInfo, refillWallet, type WalletSnapshot } from './lib/walletClient.ts'
@@ -79,10 +81,11 @@ export default function App() {
     { id: 'roulette', label: '3D Рулетка + Трек', icon: <CircleDot size={16} />, badge: '3D' },
     { id: 'slots', label: '13 Слотов (Z1000k)', icon: <LayoutGrid size={16} />, badge: '13' },
     { id: 'gems-slot', label: 'Gems Royale (PixiJS)', icon: <Gem size={16} />, badge: '×64' },
-    { id: 'blackjack', label: 'Blackjack 21', icon: <Spade size={16} /> },
-    { id: 'crash', label: 'Crash Rocket', icon: <Flame size={16} /> },
+    { id: 'blackjack', label: 'Blackjack VIP Стол', icon: <Spade size={16} /> },
+    { id: 'crash', label: 'Восток-1 (Гагарин)', icon: <Flame size={16} />, badge: 'NEW' },
+    { id: 'fishing', label: 'Рыбалка Ocean King', icon: <Fish size={16} />, badge: 'NEW' },
     { id: 'mines', label: 'Mines 5×5', icon: <Bomb size={16} /> },
-    { id: 'plinko', label: 'Plinko Physics', icon: <Coins size={16} /> },
+    { id: 'plinko', label: 'Plinko Pro', icon: <Coins size={16} />, badge: '16R' },
     { id: 'coin-dice', label: 'Coin Flip & Dice', icon: <Dices size={16} />, badge: 'PF' },
     { id: 'vault', label: '3D Модели & Текстуры', icon: <Box size={16} /> },
   ]
@@ -207,6 +210,7 @@ export default function App() {
         {tab === 'gems-slot' && <GemsRoyaleSlot balanceCents={balanceCents} onWalletUpdated={() => void refreshWallet()} />}
         {tab === 'blackjack' && <BlackjackGame balanceCents={balanceCents} onWalletUpdated={() => void refreshWallet()} />}
         {tab === 'crash' && <CrashGame balanceCents={balanceCents} onWalletUpdated={() => void refreshWallet()} />}
+        {tab === 'fishing' && <FishingGame balanceCents={balanceCents} onWalletUpdated={() => void refreshWallet()} />}
         {tab === 'mines' && <MinesGame balanceCents={balanceCents} onWalletUpdated={() => void refreshWallet()} />}
         {tab === 'plinko' && <PlinkoGame balanceCents={balanceCents} onWalletUpdated={() => void refreshWallet()} />}
         {tab === 'coin-dice' && (

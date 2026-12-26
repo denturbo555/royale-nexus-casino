@@ -1,4 +1,4 @@
-import { ArrowRight, Box, Coins, Dices, Flame, ShieldCheck, Spade, Sparkles, Trophy } from 'lucide-react'
+import { ArrowRight, Box, Coins, Dices, Fish, Flame, ShieldCheck, Spade, Sparkles, Trophy } from 'lucide-react'
 import { Z1000K_SLOTS, formatCredits, type WalletSnapshot } from '../lib/walletClient.ts'
 
 export type TabId =
@@ -8,6 +8,7 @@ export type TabId =
   | 'gems-slot'
   | 'blackjack'
   | 'crash'
+  | 'fishing'
   | 'mines'
   | 'plinko'
   | 'coin-dice'
@@ -43,7 +44,7 @@ export function LobbyHome({ wallet, onNavigate }: Props) {
             <Sparkles size={13} /> ROYALE NEXUS • ЕДИНАЯ СБОРКА ЛУЧШИХ КАЗИНО-ФИШЕК
           </div>
           <h1 className="font-display" style={{ margin: 0, fontSize: 28, lineHeight: 1.2, color: '#fff' }}>
-            3D Рулетка, 14 Слотов, Blackjack, Crash, Mines &amp; Plinko
+            3D Рулетка, 14 Слотов, Крупье Blackjack, Гагарин Crash, Рыбалка &amp; Plinko Pro
           </h1>
           <p style={{ margin: '10px 0 18px', fontSize: 13, color: '#94a3b8', lineHeight: 1.55 }}>
             Объединены 3D-физика и текстуры из <b>Roulette Royale</b>, Racetrack и французские ставки из <b>andrzejlisek/Roulette</b>, 12 PixiJS-слотов <b>Z1000k</b> с математикой <b>Slotopol</b>, вампирский <b>Darkness</b>, кастомный слот <b>Gems Royale</b> на спрайтах <b>PixiSlot</b>, <b>3D Blender</b>-модели <b>eknowles</b>, аркады <b>KaniCasino</b>, <b>Blackjack</b> из <b>Acid-Casino</b> и общий серверный кошелёк с <b>Provably Fair HMAC-SHA256</b>.
@@ -91,12 +92,13 @@ export function LobbyHome({ wallet, onNavigate }: Props) {
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
           {[
-            { id: 'roulette' as TabId, title: '3D Roulette Royale', sub: 'Three.js + физика шарика + Racetrack', icon: <Coins size={20} color="#f5c451" />, tag: '3D + Соседи' },
+            { id: 'roulette' as TabId, title: '3D Roulette Royale', sub: '60 FPS оптимизация + Three.js + Racetrack', icon: <Coins size={20} color="#f5c451" />, tag: '3D + 60 FPS' },
             { id: 'gems-slot' as TabId, title: 'Gems & Fruits Royale', sub: 'PixiJS v8 + BlurFilter + Streak ×64', icon: <Sparkles size={20} color="#38bdf8" />, tag: 'Custom PixiJS' },
-            { id: 'blackjack' as TabId, title: 'Blackjack Royale', sub: 'Классика 21, Hit/Stand/Double, 3:2', icon: <Spade size={20} color="#34d399" />, tag: 'Карты' },
-            { id: 'crash' as TabId, title: 'Crash Rocket', sub: 'График множителя + Auto-Cashout', icon: <Flame size={20} color="#f97316" />, tag: 'Live Curve' },
+            { id: 'blackjack' as TabId, title: 'Blackjack VIP Стол', sub: 'Стол с крупье, фишки, Hit/Stand/Double', icon: <Spade size={20} color="#34d399" />, tag: 'Крупье' },
+            { id: 'crash' as TabId, title: 'Восток-1 • Гагарин', sub: 'Ракета с Гагариным, космос и катапульта', icon: <Flame size={20} color="#f97316" />, tag: 'Гагарин' },
+            { id: 'fishing' as TabId, title: 'Рыбалка Ocean King', sub: 'Пушка с сетями, рыбы ×2–×120 и Босс Кракен', icon: <Fish size={20} color="#38bdf8" />, tag: 'NEW Аркада' },
             { id: 'mines' as TabId, title: 'Mines 5×5', sub: 'Сапёр с настраиваемым риском', icon: <Dices size={20} color="#a855f7" />, tag: 'Arcade' },
-            { id: 'plinko' as TabId, title: 'Plinko Physics', sub: 'Физическая пирамида, Low/Med/High', icon: <Coins size={20} color="#f43f5e" />, tag: 'Physics' },
+            { id: 'plinko' as TabId, title: 'Plinko Pro', sub: '8/12/16 рядов, вспышки пинов, залп 5×', icon: <Coins size={20} color="#f43f5e" />, tag: 'До ×1000' },
           ].map((g) => (
             <button
               key={g.id}

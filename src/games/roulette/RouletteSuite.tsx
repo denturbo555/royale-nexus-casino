@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createAudio } from './royale/audio.ts'
 import type { GameAudio } from './royale/audio.ts'
 import type { ChipValue, SessionSave } from './royale/game/types.ts'
-import type { CameraView, EngineApi, EngineEvents, HudSnapshot, ViewInsets } from './royale/render/engineApi.ts'
+import type { CameraView, EngineApi, EngineEvents, HudSnapshot, QualityPreset, ViewInsets } from './royale/render/engineApi.ts'
 import GameCanvas from './royale/ui/GameCanvas.tsx'
 import Hud from './royale/ui/Hud.tsx'
 import ResultBanner from './royale/ui/ResultBanner.tsx'
@@ -70,6 +70,7 @@ export function RouletteSuite({ balanceCents, onWalletUpdated }: RouletteSuitePr
   const [message, setMessage] = useState<{ id: number; text: string } | null>(null)
   const [showRacetrack, setShowRacetrack] = useState(true)
   const [neighborSpread, setNeighborSpread] = useState(2)
+  const [quality, setQuality] = useState<QualityPreset>('fast')
 
   const messageTimerRef = useRef<number | undefined>(undefined)
   const messageIdRef = useRef(0)
@@ -264,6 +265,39 @@ export function RouletteSuite({ balanceCents, onWalletUpdated }: RouletteSuitePr
 
         {showRacetrack && (
           <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingBottom: 6, borderBottom: '1px solid rgba(212,175,55,0.2)' }}>
+              <span style={{ fontSize: 11, color: '#cbd5e1' }}>Графика 3D:</span>
+              <div style={{ display: 'flex', gap: 4 }}>
+                {(
+                  [
+                    { id: 'fast', label: '60 FPS' },
+                    { id: 'balanced', label: 'Сред.' },
+                    { id: 'high', label: 'Макс' },
+                  ] as const
+                ).map((q) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => {
+                      setQuality(q.id)
+                      api?.setQuality(q.id)
+                    }}
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 700,
+                      padding: '3px 6px',
+                      borderRadius: 5,
+                      border: '1px solid rgba(212,175,55,0.45)',
+                      background: quality === q.id ? '#d4af37' : 'transparent',
+                      color: quality === q.id ? '#07140e' : '#f3d27a',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {q.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div style={{ fontSize: 11, color: 'rgba(245,236,217,0.72)' }}>
               Французские ставки (фишкой {selectedChip}):
             </div>

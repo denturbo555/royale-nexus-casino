@@ -81,10 +81,10 @@ const WAINSCOT_HEIGHT = 34
 const CROWN_Y = WALL_HEIGHT - 3
 const COVE_Y = WALL_HEIGHT - 8
 
-const CARPET_TEXTURE_SIZE = 2048
+const CARPET_TEXTURE_SIZE = 1024
 const CARPET_REPEAT = 18
-const WALL_TEXTURE_SIZE = 1024
-const CEILING_TEXTURE_SIZE = 1024
+const WALL_TEXTURE_SIZE = 512
+const CEILING_TEXTURE_SIZE = 512
 const CEILING_REPEAT = 5
 
 // -------------------------------------------------------------------------------------------

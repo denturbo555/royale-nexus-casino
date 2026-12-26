@@ -20,6 +20,7 @@ import type {
   HudHover,
   HudResult,
   HudSnapshot,
+  QualityPreset,
   ViewInsets,
 } from './engineApi.ts'
 
@@ -184,17 +185,17 @@ const CROWD_SHOT_CENTER_X = 7
  * Rendering cost steps, best first. The engine starts at the first step a device can likely hold
  * and only ever steps down, when frames stay slow, so a phone never flip-flops between two looks.
  */
-const QUALITY_STEPS: { pixelRatio: number; bloom: boolean; shadowMapSize: number }[] = [
-  { pixelRatio: 2, bloom: true, shadowMapSize: 2048 },
-  { pixelRatio: 1.5, bloom: true, shadowMapSize: 1024 },
-  { pixelRatio: 1, bloom: true, shadowMapSize: 1024 },
-  { pixelRatio: 1, bloom: false, shadowMapSize: 1024 },
+const QUALITY_STEPS: { pixelRatio: number; bloom: boolean; shadows: boolean; shadowMapSize: number }[] = [
+  { pixelRatio: 1.5, bloom: true, shadows: true, shadowMapSize: 1024 },
+  { pixelRatio: 1.25, bloom: false, shadows: true, shadowMapSize: 512 },
+  { pixelRatio: 1.15, bloom: false, shadows: false, shadowMapSize: 512 },
+  { pixelRatio: 1, bloom: false, shadows: false, shadowMapSize: 512 },
 ]
-/** Touch devices start one step down: their screens are dense and their GPUs are not. */
-const TOUCH_START_QUALITY = 1
+/** Start in fast 60 FPS mode (no costly shadow/bloom passes) so all devices stay smooth. */
+const DEFAULT_START_QUALITY = 2
 const SLOW_FRAME_SECONDS = 1 / 38
-const SLOW_FRAMES_TO_STEP_DOWN = 90
-const QUALITY_SETTLE_FRAMES = 60
+const SLOW_FRAMES_TO_STEP_DOWN = 60
+const QUALITY_SETTLE_FRAMES = 45
 
 // -------------------------------------------------------------------------------------------
 // Pointer input
@@ -313,17 +314,15 @@ export function createEngine(canvas: HTMLCanvasElement, events: EngineEvents): E
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   const requestedQuality = new URLSearchParams(window.location.search).get('quality')
   const qualityPinned = requestedQuality === 'high' || requestedQuality === 'low'
-  const touchDevice = window.matchMedia('(pointer: coarse)').matches
   let qualityStep =
     requestedQuality === 'high' ? 0
     : requestedQuality === 'low' ? QUALITY_STEPS.length - 1
-    : touchDevice ? TOUCH_START_QUALITY
-    : 0
+    : DEFAULT_START_QUALITY
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY_STEPS[qualityStep]!.pixelRatio))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = TONE_MAPPING_EXPOSURE
   renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = QUALITY_STEPS[qualityStep]!.shadows
   renderer.shadowMap.type = THREE.PCFShadowMap
 
   const scene = new THREE.Scene()
@@ -396,7 +395,7 @@ export function createEngine(canvas: HTMLCanvasElement, events: EngineEvents): E
   layoutSpot.penumbra = 0.55
   layoutSpot.decay = 0
   layoutSpot.distance = 0
-  layoutSpot.castShadow = true
+  layoutSpot.castShadow = QUALITY_STEPS[qualityStep]!.shadows
   layoutSpot.shadow.mapSize.setScalar(Math.min(SHADOW_MAP_SIZE, QUALITY_STEPS[qualityStep]!.shadowMapSize))
   layoutSpot.shadow.camera.near = 10
   layoutSpot.shadow.camera.far = PENDANT_HEIGHT_ABOVE_FELT * 2.2
@@ -414,7 +413,7 @@ export function createEngine(canvas: HTMLCanvasElement, events: EngineEvents): E
   wheelSpot.penumbra = 0.55
   wheelSpot.decay = 0
   wheelSpot.distance = 0
-  wheelSpot.castShadow = true
+  wheelSpot.castShadow = false
   wheelSpot.shadow.mapSize.setScalar(Math.min(SHADOW_MAP_SIZE, QUALITY_STEPS[qualityStep]!.shadowMapSize))
   wheelSpot.shadow.camera.near = 10
   wheelSpot.shadow.camera.far = PENDANT_HEIGHT_ABOVE_FELT * 2.2
@@ -1102,10 +1101,18 @@ export function createEngine(canvas: HTMLCanvasElement, events: EngineEvents): E
     const step = QUALITY_STEPS[qualityStep]!
     const pixelRatio = Math.min(window.devicePixelRatio, step.pixelRatio)
     renderer.setPixelRatio(pixelRatio)
+    renderer.shadowMap.enabled = step.shadows
+    layoutSpot.castShadow = step.shadows
+    wheelSpot.castShadow = false
     composer.setPixelRatio(pixelRatio)
     bloomPass.enabled = step.bloom
-    layoutSpot.shadow.mapSize.setScalar(Math.min(SHADOW_MAP_SIZE, step.shadowMapSize))
-    wheelSpot.shadow.mapSize.setScalar(Math.min(SHADOW_MAP_SIZE, step.shadowMapSize))
+    if (step.shadows) {
+      layoutSpot.shadow.mapSize.setScalar(Math.min(SHADOW_MAP_SIZE, step.shadowMapSize))
+      if (layoutSpot.shadow.map) {
+        layoutSpot.shadow.map.dispose()
+        layoutSpot.shadow.map = null
+      }
+    }
     handleResize()
   }
 
@@ -1146,6 +1153,7 @@ export function createEngine(canvas: HTMLCanvasElement, events: EngineEvents): E
     }
   }
 
+  let envTick = 0
   function animate(now: number): void {
     rafId = requestAnimationFrame(animate)
     if (!hasLastFrameTime) {
@@ -1196,19 +1204,27 @@ export function createEngine(canvas: HTMLCanvasElement, events: EngineEvents): E
     if (!paused) updateRollingSound()
 
     if (!paused) simTime += dt
-    room.update(simTime)
+    envTick++
+    const fastMode = !QUALITY_STEPS[qualityStep]!.bloom
+    if (!fastMode || envTick % 2 === 0) {
+      room.update(simTime)
+      tote.update(simTime)
+      crowd.setWatchTarget(wheelView.ballWorldPosition(crowdWatchScratch) ? crowdWatchScratch : null)
+      crowd.update(paused ? 0 : dt * (fastMode ? 2 : 1), simTime)
+    }
     table.update(paused ? 0 : dt, simTime)
     wheelView.update(wheel, paused ? 0 : dt)
-    tote.update(simTime)
-    crowd.setWatchTarget(wheelView.ballWorldPosition(crowdWatchScratch) ? crowdWatchScratch : null)
-    crowd.update(paused ? 0 : dt, simTime)
     confetti.update(paused ? 0 : dt)
     updateLampFlash(paused ? 0 : dt)
 
     updateCamera(paused ? 0 : dt)
     updateHud()
 
-    composer.render()
+    if (QUALITY_STEPS[qualityStep]!.bloom) {
+      composer.render()
+    } else {
+      renderer.render(scene, camera)
+    }
   }
   // Starts only now: attract mode touches pointer and camera state declared above.
   beginAttract()
@@ -1279,6 +1295,13 @@ export function createEngine(canvas: HTMLCanvasElement, events: EngineEvents): E
 
     setPaused(next: boolean): void {
       paused = next
+    },
+
+    setQuality(preset: QualityPreset): void {
+      qualityStep = preset === 'high' ? 0 : preset === 'balanced' ? 1 : 2
+      slowFrames = 0
+      settleFrames = QUALITY_SETTLE_FRAMES
+      applyQualityStep()
     },
 
     resize(): void {
